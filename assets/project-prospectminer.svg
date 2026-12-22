@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="ProspectMiner AI full-stack prospecting workflow preview">
+  <defs>
+    <pattern id="pm-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ccff00" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#111311"/>
+  <rect width="640" height="360" fill="url(#pm-grid)"/>
+
+  <!-- Top bar -->
+  <rect x="24" y="20" width="592" height="36" fill="#0d0f0d" stroke="#ccff00" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="34" y="29" width="18" height="18" fill="#ccff00"/>
+  <text x="60" y="43" font-family="monospace" font-size="13" font-weight="700" fill="#e8e8e4">PROSPECTMINER AI</text>
+  <rect x="504" y="29" width="98" height="18" fill="#1a2200" stroke="#ccff00" stroke-width="1"/>
+  <text x="553" y="42" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#ccff00">LIVE // VERCEL</text>
+
+  <!-- KPI strip -->
+  <g font-family="monospace">
+    <rect x="24" y="72" width="186" height="62" fill="#0d0f0d" stroke="#ccff00" stroke-opacity="0.35" stroke-width="1.5"/>
+    <text x="38" y="94" font-size="10" fill="#b4b8a0">ARCHITECTURE</text>
+    <text x="38" y="119" font-size="17" font-weight="700" fill="#ccff00">FULL-STACK</text>
+
+    <rect x="227" y="72" width="186" height="62" fill="#0d0f0d" stroke="#e8e8e4" stroke-opacity="0.25" stroke-width="1.5"/>
+    <text x="241" y="94" font-size="10" fill="#b4b8a0">BACKEND API</text>
+    <text x="241" y="119" font-size="17" font-weight="700" fill="#e8e8e4">NODE + PY</text>
+
+    <rect x="430" y="72" width="186" height="62" fill="#0d0f0d" stroke="#ff6b35" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="444" y="94" font-size="10" fill="#b4b8a0">DEPLOYMENT</text>
+    <text x="444" y="119" font-size="17" font-weight="700" fill="#ff6b35">DOCKER/CI</text>
+  </g>
+
+  <!-- Pipeline panel -->
+  <rect x="24" y="150" width="592" height="186" fill="#0d0f0d" stroke="#e8e8e4" stroke-opacity="0.25" stroke-width="2"/>
+  <rect x="24" y="150" width="592" height="28" fill="#161b0b"/>
+  <text x="38" y="169" font-family="monospace" font-size="11" font-weight="700" fill="#ccff00">// PROSPECTING WORKFLOW PIPELINE</text>
+  <text x="602" y="169" text-anchor="end" font-family="monospace" font-size="10" fill="#b4b8a0">RENDER + VERCEL</text>
+
+  <!-- Rows -->
+  <g font-family="monospace" font-size="11">
+    <rect x="40" y="194" width="560" height="32" fill="#141614" stroke="#ccff00" stroke-opacity="0.2"/>
+    <rect x="40" y="194" width="6" height="32" fill="#ccff00"/>
+    <text x="58" y="214" fill="#e8e8e4" font-weight="700">01  FRONTEND CLIENT</text>
+    <text x="290" y="214" fill="#b4b8a0">JavaScript · Tailwind CSS</text>
+    <text x="586" y="214" text-anchor="end" fill="#ccff00">VERCEL</text>
+
+    <rect x="40" y="236" width="560" height="32" fill="#141614" stroke="#e8e8e4" stroke-opacity="0.16"/>
+    <rect x="40" y="236" width="6" height="32" fill="#e8e8e4"/>
+    <text x="58" y="256" fill="#e8e8e4" font-weight="700">02  BACKEND SERVICE</text>
+    <text x="290" y="256" fill="#b4b8a0">Node.js · Express · Python</text>
+    <text x="586" y="256" text-anchor="end" fill="#e8e8e4">RENDER</text>
+
+    <rect x="40" y="278" width="560" height="32" fill="#141614" stroke="#ff6b35" stroke-opacity="0.25"/>
+    <rect x="40" y="278" width="6" height="32" fill="#ff6b35"/>
+    <text x="58" y="298" fill="#e8e8e4" font-weight="700">03  CONTAINERS &amp; SEC</text>
+    <text x="290" y="298" fill="#b4b8a0">Docker Compose · Client Sec</text>
+    <text x="586" y="298" text-anchor="end" fill="#ff6b35">ACTIVE</text>
+  </g>
+</svg>

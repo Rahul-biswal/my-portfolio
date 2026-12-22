@@ -72,451 +72,42 @@
     <link
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap"
         rel="stylesheet">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-        rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <style>
-        /* ===== KINETIC SCROLL REVEAL SYSTEM ===== */
-        [data-reveal] {
-            opacity: 0;
-            transform: translate3d(0, 36px, 0) scale(0.97);
-            filter: blur(2px);
-            will-change: transform, opacity, filter;
-            transition: 
-                opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-                filter 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        [data-reveal='left'] {
-            transform: translate3d(-36px, 16px, 0) rotate(-1deg) scale(0.96);
-        }
-
-        [data-reveal='right'] {
-            transform: translate3d(36px, 16px, 0) rotate(1deg) scale(0.96);
-        }
-
-        [data-reveal='scale'] {
-            transform: scale3d(0.90, 0.90, 1) translate3d(0, 24px, 0);
-        }
-
-        [data-reveal].revealed {
-            opacity: 1 !important;
-            transform: translate3d(0, 0, 0) rotate(0deg) scale3d(1, 1, 1) !important;
-            filter: blur(0) !important;
-        }
-
-        /* Stagger Delays */
-        [data-delay='100'] { transition-delay: 0.08s; }
-        [data-delay='200'] { transition-delay: 0.16s; }
-        [data-delay='300'] { transition-delay: 0.24s; }
-        [data-delay='400'] { transition-delay: 0.32s; }
-        [data-delay='500'] { transition-delay: 0.40s; }
-        [data-delay='600'] { transition-delay: 0.48s; }
-
-        /* Section Header laser indicator on scroll */
-        .section-header {
-            position: relative;
-        }
-        .section-header::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 0;
-            width: 0%;
-            height: 3px;
-            background: var(--primary-container);
-            box-shadow: 0 0 10px rgba(204, 255, 0, 0.85);
-            transition: width 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
-            pointer-events: none;
-        }
-        .section-header.revealed::after {
-            width: 100%;
-        }
-
-        /* Timeline Items Waterfall */
-        .timeline-item {
-            opacity: 0;
-            transform: translate3d(-18px, 0, 0);
-            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .timeline.revealed .timeline-item {
-            opacity: 1;
-            transform: translate3d(0, 0, 0);
-        }
-        .timeline.revealed .timeline-item:nth-child(2) { transition-delay: 0.12s; }
-        .timeline.revealed .timeline-item:nth-child(3) { transition-delay: 0.24s; }
-        .timeline.revealed .timeline-item:nth-child(4) { transition-delay: 0.36s; }
-        .timeline.revealed .timeline-item:nth-child(5) { transition-delay: 0.48s; }
-
-        .timeline.revealed .timeline-dot {
-            animation: dotIlluminate 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes dotIlluminate {
-            0% { transform: scale(0.6); box-shadow: 0 0 0 rgba(204, 255, 0, 0); }
-            50% { transform: scale(1.3); box-shadow: 0 0 12px #ccff00; }
-            100% { transform: scale(1); }
-        }
-
-        /* Mobile specific optimization for silky touch scroll */
-        @media (max-width: 768px) {
-            [data-reveal],
-            [data-reveal='left'],
-            [data-reveal='right'],
-            [data-reveal='scale'] {
-                transform: translate3d(0, 22px, 0) scale(0.98);
-                filter: blur(1px);
-                transition-duration: 0.5s;
+    <script>
+        try {
+            if (localStorage.getItem('rahul-theme') === 'dark') {
+                document.documentElement.classList.add('dark-mode');
             }
-            .timeline-item {
-                transform: translate3d(0, 12px, 0);
+            if (sessionStorage.getItem('rahul-loader-seen') === '1' ||
+                (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                document.documentElement.classList.add('skip-loader');
             }
-        }
-
-        /* ===== LOADER ===== */
-        #site-loader {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background-color: #1a1c1a;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
-        }
-
-        #site-loader.loader-hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        /* scanline overlay */
-        #site-loader::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: repeating-linear-gradient(0deg,
-                    rgba(0, 0, 0, 0.07) 0px,
-                    rgba(0, 0, 0, 0.07) 1px,
-                    transparent 1px,
-                    transparent 3px);
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        /* grid bg */
-        #site-loader::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(to right, rgba(204, 255, 0, 0.04) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(204, 255, 0, 0.04) 1px, transparent 1px);
-            background-size: 32px 32px;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .loader-inner {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: min(640px, 90vw);
-            gap: 0;
-        }
-
-        /* top bar */
-        .loader-topbar {
-            width: 100%;
-            background: #ccff00;
-            color: #1a1c1a;
-            border: 2px solid #ccff00;
-            padding: 6px 14px;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 700;
-            font-size: 0.72rem;
-            display: flex;
-            justify-content: space-between;
-            letter-spacing: 0.08em;
-        }
-
-        /* main panel */
-        .loader-panel {
-            width: 100%;
-            border: 2px solid #ccff00;
-            border-top: none;
-            background: #0d0f0d;
-            padding: 40px 36px 32px;
-            box-shadow: 8px 8px 0px #ccff00;
-            display: flex;
-            flex-direction: column;
-            gap: 28px;
-        }
-
-        /* glitch title */
-        .loader-title-wrap {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .loader-eyebrow {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.7rem;
-            color: rgba(204, 255, 0, 0.5);
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-        }
-
-        .loader-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 700;
-            font-size: clamp(2.4rem, 8vw, 4rem);
-            color: #ccff00;
-            text-transform: uppercase;
-            letter-spacing: -0.03em;
-            line-height: 1;
-            position: relative;
-            display: inline-block;
-            user-select: none;
-        }
-
-        .loader-title .cursor {
-            display: inline-block;
-            width: 3px;
-            height: 0.9em;
-            background: #ccff00;
-            margin-left: 4px;
-            vertical-align: middle;
-            animation: blink 0.7s steps(1) infinite;
-        }
-
-        @keyframes blink {
-
-            0%,
-            100% {
-                opacity: 1
+        } catch (e) {}
+    </script>
+    <noscript>
+        <style>
+            #site-loader { display: none !important; }
+            [data-reveal], .timeline-item {
+                opacity: 1 !important;
+                transform: none !important;
+                filter: none !important;
             }
-
-            50% {
-                opacity: 0
-            }
-        }
-
-        /* glitch pseudo layers */
-        .loader-title::before,
-        .loader-title::after {
-            content: attr(data-text);
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 700;
-            font-size: inherit;
-            text-transform: uppercase;
-            letter-spacing: -0.03em;
-            overflow: hidden;
-        }
-
-        .loader-title::before {
-            color: #ac2e00;
-            animation: glitch-1 2.5s infinite steps(1);
-            clip-path: polygon(0 15%, 100% 15%, 100% 40%, 0 40%);
-        }
-
-        .loader-title::after {
-            color: #00ffcc;
-            animation: glitch-2 2.5s infinite steps(1);
-            clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
-        }
-
-        @keyframes glitch-1 {
-
-            0%,
-            90%,
-            100% {
-                transform: translate(0);
-                opacity: 0;
-            }
-
-            91% {
-                transform: translate(-4px, 1px);
-                opacity: 0.8;
-            }
-
-            93% {
-                transform: translate(4px, -1px);
-                opacity: 0.8;
-            }
-
-            95% {
-                transform: translate(-2px, 2px);
-                opacity: 0.8;
-            }
-
-            97% {
-                transform: translate(0);
-                opacity: 0;
-            }
-        }
-
-        @keyframes glitch-2 {
-
-            0%,
-            88%,
-            100% {
-                transform: translate(0);
-                opacity: 0;
-            }
-
-            89% {
-                transform: translate(4px, -2px);
-                opacity: 0.7;
-            }
-
-            92% {
-                transform: translate(-3px, 1px);
-                opacity: 0.7;
-            }
-
-            94% {
-                transform: translate(0);
-                opacity: 0;
-            }
-        }
-
-        /* boot log */
-        .loader-log {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            color: rgba(204, 255, 0, 0.55);
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            min-height: 80px;
-        }
-
-        .loader-log .log-line {
-            opacity: 0;
-            transform: translateX(-6px);
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
-
-        .loader-log .log-line.visible {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .loader-log .log-line .ok {
-            color: #ccff00;
-        }
-
-        .loader-log .log-line .warn {
-            color: #ac2e00;
-        }
-
-        .loader-log .log-line .info {
-            color: rgba(204, 255, 0, 0.4);
-        }
-
-        /* progress */
-        .loader-progress-wrap {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .loader-progress-meta {
-            display: flex;
-            justify-content: space-between;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.7rem;
-            color: rgba(204, 255, 0, 0.5);
-            letter-spacing: 0.08em;
-        }
-
-        .loader-progress-track {
-            width: 100%;
-            height: 6px;
-            background: rgba(204, 255, 0, 0.1);
-            border: 1px solid rgba(204, 255, 0, 0.25);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .loader-progress-bar {
-            height: 100%;
-            width: 0%;
-            background: #ccff00;
-            box-shadow: 0 0 12px #ccff00;
-            transition: width 0.1s linear;
-        }
-
-        /* scan pulse on bar */
-        .loader-progress-bar::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 32px;
-            height: 100%;
-            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.6));
-        }
-
-        /* bottom badge */
-        .loader-badge {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid rgba(204, 255, 0, 0.2);
-            padding-top: 16px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.68rem;
-            color: rgba(204, 255, 0, 0.35);
-            letter-spacing: 0.1em;
-        }
-
-        .loader-badge .badge-pulse {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #ccff00;
-            box-shadow: 0 0 8px #ccff00;
-            animation: pulse-fast 1.2s infinite;
-            flex-shrink: 0;
-        }
-
-        @keyframes pulse-fast {
-
-            0%,
-            100% {
-                opacity: 1
-            }
-
-            50% {
-                opacity: 0.15
-            }
-        }
-    </style>
+        </style>
+    </noscript>
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <!-- ===== LOADING SCREEN ===== -->
     <div id="site-loader" role="status" aria-label="Loading portfolio">
         <div class="loader-inner">
             <div class="loader-topbar">
                 <span>[ BOOT_SEQUENCE // INIT ]</span>
-                <span id="loader-clock">--:--:--</span>
+                <div class="loader-topbar-right">
+                    <span id="loader-clock">--:--:--</span>
+                    <button type="button" class="loader-skip-btn" id="loader-skip" aria-label="Skip loading animation">[ SKIP ↵ ]</button>
+                </div>
             </div>
             <div class="loader-panel">
 
@@ -527,22 +118,22 @@
                 </div>
 
                 <div class="loader-log" id="loader-log" aria-live="polite">
-                    <div class="log-line" data-delay="400"> <span class="info">[0001]</span> KERNEL_BOOT .............
+                    <div class="log-line" data-delay="60"> <span class="info">[0001]</span> KERNEL_BOOT .............
                         <span class="ok">OK</span>
                     </div>
-                    <div class="log-line" data-delay="800"> <span class="info">[0002]</span> MOUNTING_ASSETS .........
+                    <div class="log-line" data-delay="140"> <span class="info">[0002]</span> MOUNTING_ASSETS .........
                         <span class="ok">OK</span>
                     </div>
-                    <div class="log-line" data-delay="1200"> <span class="info">[0003]</span> THREEJS_CTX_INIT ........
+                    <div class="log-line" data-delay="220"> <span class="info">[0003]</span> THREEJS_CTX_INIT ........
                         <span class="ok">OK</span>
                     </div>
-                    <div class="log-line" data-delay="1600"> <span class="info">[0004]</span> STYLESHEET_INJECT .......
+                    <div class="log-line" data-delay="300"> <span class="info">[0004]</span> STYLESHEET_INJECT .......
                         <span class="ok">OK</span>
                     </div>
-                    <div class="log-line" data-delay="2000"> <span class="info">[0005]</span> NODE_ENV: PRODUCTION ....
+                    <div class="log-line" data-delay="380"> <span class="info">[0005]</span> NODE_ENV: PRODUCTION ....
                         <span class="warn">VERIFIED</span>
                     </div>
-                    <div class="log-line" data-delay="2400"> <span class="info">[0006]</span> LAUNCHING_PORTFOLIO .....
+                    <div class="log-line" data-delay="460"> <span class="info">[0006]</span> LAUNCHING_PORTFOLIO .....
                         <span class="ok">READY</span>
                     </div>
                 </div>
@@ -576,13 +167,13 @@
         <div class="header-inner">
             <a href="#hero" class="logo" id="brand-logo" aria-label="Return to starting section"
                 title="Return to starting section">
-                <span class="pulse-dot"></span>
+                <span class="pulse-dot" aria-hidden="true"></span>
                 <span class="logo-text">
                     <span class="logo-text-full">[ RAHUL_DEV // V1.0 ]</span>
                     <span class="logo-text-short">[ RAHUL.DEV ]</span>
                 </span>
             </a>
-            <nav class="nav-links" id="nav-links">
+            <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
                 <a class="nav-spy" href="#about" data-section="about">[01: ABOUT]</a>
                 <a class="nav-spy" href="#skills" data-section="skills">[02: MATRIX]</a>
                 <a class="nav-spy" href="#projects" data-section="projects">[03: ARCHIVE]</a>
@@ -591,28 +182,28 @@
                 <a class="mobile-resume" href="https://drive.google.com/file/d/1n7d59a4CFpltR-WWjDoX4-RBCaL2yfVU/view?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Open Rahul Kumar Biswal Resume">[ RESUME.PDF ↗ ]</a>
             </nav>
             <div class="header-actions">
-                <button class="btn-sfx" id="sfx-toggle" aria-label="Toggle mechanical sound effects"
-                    title="Toggle audio feedback">
-                    <span class="btn-text-full">[ 🔈 SFX ]</span>
-                    <span class="btn-text-short">🔈</span>
+                <button type="button" class="btn-sfx" id="sfx-toggle" aria-label="Toggle mechanical sound effects"
+                    aria-pressed="false" title="Mechanical Sound Effects: OFF">
+                    <span class="btn-text-full">[ 🔈 SFX: OFF ]</span>
+                    <span class="btn-text-short" aria-hidden="true">🔈</span>
                 </button>
-                <button class="btn-dark-mode" id="dark-mode-toggle" aria-label="Toggle dark mode"
-                    title="Toggle dark mode">
-                    <span class="btn-text-full">[ ◐ MODE ]</span>
-                    <span class="btn-text-short">◐</span>
+                <button type="button" class="btn-dark-mode" id="dark-mode-toggle" aria-label="Toggle dark mode"
+                    aria-pressed="false" title="Switch to dark mode">
+                    <span class="btn-text-full">[ ◐ DARK ]</span>
+                    <span class="btn-text-short" aria-hidden="true">◐</span>
                 </button>
                 <a class="btn-resume desktop-resume" href="https://drive.google.com/file/d/1n7d59a4CFpltR-WWjDoX4-RBCaL2yfVU/view?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Open Rahul Kumar Biswal Resume">[ RESUME.PDF ↗ ]</a>
-                <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
                     <span class="menu-icon">
                         <span class="btn-text-full">[ MENU ☰ ]</span>
-                        <span class="btn-text-short">☰</span>
+                        <span class="btn-text-short" aria-hidden="true">☰</span>
                     </span>
                 </button>
             </div>
         </div>
     </header>
 
-    <main class="main-content">
+    <main id="main-content" class="main-content">
         <div class="ticker-strip">
             <div class="ticker-content">
                 <span class="ticker-alert">[SYS_ALERT]</span>
@@ -672,11 +263,11 @@
                             <button type="button" class="canvas-btn" id="canvas-shape-btn"
                                 aria-label="Cycle 3D Geometry" title="Cycle Geometry">[ GEOMETRY: ICOSA ]</button>
                             <button type="button" class="canvas-btn" id="canvas-wire-btn" aria-label="Toggle Wireframe"
-                                title="Toggle Wireframe">[ WIRE: ON ]</button>
+                                aria-pressed="true" title="Toggle Wireframe">[ WIRE: ON ]</button>
                             <button type="button" class="canvas-btn" id="canvas-speed-btn"
-                                aria-label="Toggle Rotation Speed" title="Toggle Speed">[ SPD: 1X ]</button>
+                                aria-label="Toggle Rotation Speed" aria-pressed="false" title="Toggle Speed">[ SPD: 1X ]</button>
                             <button type="button" class="canvas-btn" id="canvas-color-btn" aria-label="Cycle Core Color"
-                                title="Cycle Theme Color">[ PALETTE: LIME ]</button>
+                                title="Cycle Theme Color">[ COLOR: LIME ]</button>
                         </div>
                     </div>
                 </div>
@@ -708,7 +299,7 @@
                             <span class="about-stat-label">PROJECTS</span>
                         </div>
                         <div class="about-stat">
-                            <span class="about-stat-num" data-target="2021">2021</span>
+                            <span class="about-stat-num">2021</span>
                             <span class="about-stat-label">BCA GRAD</span>
                         </div>
                         <div class="about-stat">
@@ -750,7 +341,7 @@
                     <div class="timeline-item">
                         <div class="timeline-dot"></div>
                         <div class="timeline-content">
-                            <div class="timeline-date">2017 — 2021</div>
+                            <div class="timeline-date">2021 (STARTED 2017)</div>
                             <div class="timeline-title">BCA // INDIRA GANDHI NATIONAL OPEN UNIVERSITY</div>
                             <p class="timeline-desc">Bachelor of Computer Applications (IGNOU) · CGPA: 6.1. Focused on software development, data structures, database management systems (DBMS), and web technologies.</p>
                         </div>
@@ -981,55 +572,56 @@
         <section id="projects" style="margin-bottom: var(--space-xl)">
             <div class="section-header" data-reveal>
                 <h2>[ 03 // SELECTED PROJECTS ]</h2>
-                <span>TOTAL_PROJECTS: 03</span>
+                <span>FEATURED: 03 / 5+ TOTAL</span>
             </div>
 
             <div class="project-card" data-reveal data-delay="100">
                 <div class="project-visual">
                     <div class="browser-chrome">
-                        <div class="browser-dots">
+                        <div class="browser-dots" aria-hidden="true">
                             <span class="b-dot close"></span>
                             <span class="b-dot min"></span>
                             <span class="b-dot max"></span>
                         </div>
                         <div class="browser-url-bar">
-                            <span class="browser-lock">🔒</span>
-                            <span class="browser-url">https://synapse-3d.dev/live-graph</span>
+                            <span class="browser-lock" aria-hidden="true">🔒</span>
+                            <span class="browser-url">prospect-miner-ai-ashy.vercel.app</span>
                         </div>
                         <span class="browser-status">[ 200 OK ]</span>
                     </div>
                     <div class="project-img-box">
-                        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtZs7um15ZCiMBi04xzSCK-u8h2yi8EYmGwO-2O4OeyCWqwKmbIgZnNIcRpP3O_5G_-u_nUdJk06tfYVa44JZWF_0bCMk6nQr9PA-v2b_KNlHvLsVkv-Vx4b60uJQQBChpUUCei_Ph6i7TRXscPUhBfGauz1oH-qZIPSNbL3gcVs-TrO6twXOXUZqiA3mcmG96QSnwQZ2F4yaS5jPSyc4MO_cL8QsZKfTIkWQMzD3B195ZdktjYAAa"
-                            alt="Synapse 3D Interactive WebGL Application">
+                        <img src="assets/project-prospectminer.svg" width="640" height="360" loading="lazy"
+                            alt="ProspectMiner AI full-stack prospecting workflow preview">
                     </div>
                     <div class="project-meta-strip">
-                        <span class="meta-stack">STACK: REACT + THREE.JS</span>
-                        <span class="meta-status">DEPLOYED ✓</span>
+                        <span class="meta-stack">STACK: JS + TAILWIND + NODE/EXPRESS</span>
+                        <span class="meta-status">LIVE ✓</span>
                     </div>
                 </div>
                 <div class="project-details">
                     <div>
                         <div style="margin-bottom:8px;font-weight:bold;color:var(--secondary);">FEATURED PROJECT //
-                            WEBGL</div>
-                        <h3>#01 // SYNAPSE-3D</h3>
-                        <p class="project-desc" style="margin-top:8px;margin-bottom:12px;">An interactive 3D node
-                            visualisation graph built with Three.js and React. Features dynamic physics simulation,
-                            custom orbit controls, and live WebSocket state syncing across connected clients.</p>
+                            FULL-STACK WEB APP</div>
+                        <h3>#01 // PROSPECTMINER AI</h3>
+                        <p class="project-desc" style="margin-top:8px;margin-bottom:12px;">A full-stack web application
+                            built to streamline and automate prospecting workflows with clean frontend/backend
+                            separation, client-side data security, responsive Tailwind CSS UI, and automated
+                            deployment on Vercel and Render.</p>
                         <div class="project-highlights">
-                            <span class="highlight-chip">[ ⚡ 60 FPS WEBGL ]</span>
-                            <span class="highlight-chip">[ ⚡ WEBSOCKET STATE ]</span>
-                            <span class="highlight-chip">[ ♿ KEYBOARD NAV ]</span>
+                            <span class="highlight-chip">[ ⚡ LIVE ON VERCEL ]</span>
+                            <span class="highlight-chip">[ 🐳 DOCKER + RENDER ]</span>
+                            <span class="highlight-chip">[ 🔒 DATA SECURITY ]</span>
                         </div>
                         <div class="tech-chips" style="margin-top:12px">
-                            <span class="chip">React 19</span>
-                            <span class="chip">Three.js</span>
-                            <span class="chip">Next.js</span>
-                            <span class="chip">WebSockets</span>
+                            <span class="chip">JavaScript</span>
+                            <span class="chip">Tailwind CSS</span>
+                            <span class="chip">Node.js / Express</span>
+                            <span class="chip">Python</span>
                         </div>
                     </div>
                     <div class="project-actions">
-                        <a class="btn-primary" href="#">[ LIVE DEMO ↗ ]</a>
-                        <a class="btn-secondary" href="#">[ VIEW CODE ↗ ]</a>
+                        <a class="btn-primary" href="https://prospect-miner-ai-ashy.vercel.app" target="_blank" rel="noopener noreferrer">[ LIVE DEMO ↗ ]</a>
+                        <a class="btn-secondary" href="https://github.com/Rahul-biswal/ProspectMiner-AI" target="_blank" rel="noopener noreferrer">[ VIEW CODE ↗ ]</a>
                     </div>
                 </div>
             </div>
@@ -1037,50 +629,50 @@
             <div class="project-card" data-reveal data-delay="200">
                 <div class="project-visual">
                     <div class="browser-chrome">
-                        <div class="browser-dots">
+                        <div class="browser-dots" aria-hidden="true">
                             <span class="b-dot close"></span>
                             <span class="b-dot min"></span>
                             <span class="b-dot max"></span>
                         </div>
                         <div class="browser-url-bar">
-                            <span class="browser-lock">🔒</span>
-                            <span class="browser-url">https://nova-ui.dev/components</span>
+                            <span class="browser-lock" aria-hidden="true">🔒</span>
+                            <span class="browser-url">github.com/Rahul-biswal/InfotactSolution-Group-05</span>
                         </div>
-                        <span class="browser-status">[ 200 OK ]</span>
+                        <span class="browser-status">[ SOURCE ]</span>
                     </div>
                     <div class="project-img-box">
-                        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtZs7um15ZCiMBi04xzSCK-u8h2yi8EYmGwO-2O4OeyCWqwKmbIgZnNIcRpP3O_5G_-u_nUdJk06tfYVa44JZWF_0bCMk6nQr9PA-v2b_KNlHvLsVkv-Vx4b60uJQQBChpUUCei_Ph6i7TRXscPUhBfGauz1oH-qZIPSNbL3gcVs-TrO6twXOXUZqiA3mcmG96QSnwQZ2F4yaS5jPSyc4MO_cL8QsZKfTIkWQMzD3B195ZdktjYAAa"
-                            alt="Nova UI Component Library">
+                        <img src="assets/project-opsmind.svg" width="640" height="360" loading="lazy"
+                            alt="OpsMind Assistant policy RAG chatbot preview">
                     </div>
                     <div class="project-meta-strip">
-                        <span class="meta-stack">STACK: VANILLA CSS + JS</span>
-                        <span class="meta-status">DEPLOYED ✓</span>
+                        <span class="meta-stack">STACK: NEXT.JS + TYPESCRIPT + MONGODB</span>
+                        <span class="meta-status">OPEN SOURCE ✓</span>
                     </div>
                 </div>
                 <div class="project-details">
                     <div>
-                        <div style="margin-bottom:8px;font-weight:bold;color:var(--secondary);">DESIGN SYSTEM // UI
-                            LIBRARY</div>
-                        <h3>#02 // NOVA UI KIT</h3>
-                        <p class="project-desc" style="margin-top:8px;margin-bottom:12px;">A modular, accessible
-                            neobrutalist component library engineered from scratch with vanilla CSS and JavaScript.
-                            Includes focus-trapped dialogs, accessible tabs, and fluid clamp() typography without
-                            framework bloat.</p>
+                        <div style="margin-bottom:8px;font-weight:bold;color:var(--secondary);">INTERNSHIP PROJECT //
+                            AI &amp; RAG</div>
+                        <h3>#02 // OPSMIND ASSISTANT</h3>
+                        <p class="project-desc" style="margin-top:8px;margin-bottom:12px;">A Retrieval-Augmented
+                            Generation (RAG) policy chatbot built with Next.js App Router and TypeScript. Admins can
+                            upload PDF/DOCX/TXT policy docs indexed into MongoDB Atlas Vector Search, with streaming
+                            OpenAI answers grounded in selected sources.</p>
                         <div class="project-highlights">
-                            <span class="highlight-chip">[ ♿ WCAG 2.1 AA ]</span>
-                            <span class="highlight-chip">[ 📦 0 DEPENDENCIES ]</span>
-                            <span class="highlight-chip">[ 📱 FLUID DESIGN ]</span>
+                            <span class="highlight-chip">[ ⚡ NEXT.JS + TS ]</span>
+                            <span class="highlight-chip">[ 🧠 VECTOR SEARCH ]</span>
+                            <span class="highlight-chip">[ 💬 STREAMING UI ]</span>
                         </div>
                         <div class="tech-chips" style="margin-top:12px">
-                            <span class="chip">HTML5</span>
-                            <span class="chip">Modern CSS3</span>
-                            <span class="chip">Vanilla JS</span>
-                            <span class="chip">Accessibility</span>
+                            <span class="chip">Next.js</span>
+                            <span class="chip">TypeScript</span>
+                            <span class="chip">MongoDB Atlas</span>
+                            <span class="chip">OpenAI API</span>
                         </div>
                     </div>
                     <div class="project-actions">
-                        <a class="btn-primary" href="#">[ LIVE DEMO ↗ ]</a>
-                        <a class="btn-secondary" href="#">[ VIEW CODE ↗ ]</a>
+                        <a class="btn-primary" href="https://github.com/Rahul-biswal/InfotactSolution-Group-05" target="_blank" rel="noopener noreferrer">[ VIEW CODE ↗ ]</a>
+                        <a class="btn-secondary" href="https://github.com/Rahul-biswal?tab=repositories" target="_blank" rel="noopener noreferrer">[ ALL REPOS ↗ ]</a>
                     </div>
                 </div>
             </div>
@@ -1088,20 +680,20 @@
             <div class="project-card" data-reveal data-delay="300">
                 <div class="project-visual">
                     <div class="browser-chrome">
-                        <div class="browser-dots">
+                        <div class="browser-dots" aria-hidden="true">
                             <span class="b-dot close"></span>
                             <span class="b-dot min"></span>
                             <span class="b-dot max"></span>
                         </div>
                         <div class="browser-url-bar">
-                            <span class="browser-lock">🔒</span>
-                            <span class="browser-url">https://rahul-dev.portfolio/live</span>
+                            <span class="browser-lock" aria-hidden="true">🔒</span>
+                            <span class="browser-url">rahul-biswal.github.io/my-portfolio</span>
                         </div>
                         <span class="browser-status">[ 200 OK ]</span>
                     </div>
                     <div class="project-img-box">
-                        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtZs7um15ZCiMBi04xzSCK-u8h2yi8EYmGwO-2O4OeyCWqwKmbIgZnNIcRpP3O_5G_-u_nUdJk06tfYVa44JZWF_0bCMk6nQr9PA-v2b_KNlHvLsVkv-Vx4b60uJQQBChpUUCei_Ph6i7TRXscPUhBfGauz1oH-qZIPSNbL3gcVs-TrO6twXOXUZqiA3mcmG96QSnwQZ2F4yaS5jPSyc4MO_cL8QsZKfTIkWQMzD3B195ZdktjYAAa"
-                            alt="Personal Portfolio Website">
+                        <img src="assets/project-portfolio.svg" width="640" height="360" loading="lazy"
+                            alt="Rahul Kumar Biswal developer portfolio preview">
                     </div>
                     <div class="project-meta-strip">
                         <span class="meta-stack">STACK: HTML + CSS + JS</span>
@@ -1130,8 +722,8 @@
                         </div>
                     </div>
                     <div class="project-actions">
-                        <a class="btn-primary" href="#">[ LIVE DEMO ↗ ]</a>
-                        <a class="btn-secondary" href="#">[ VIEW CODE ↗ ]</a>
+                        <a class="btn-primary" href="https://rahul-biswal.github.io/my-portfolio/" target="_blank" rel="noopener noreferrer">[ LIVE DEMO ↗ ]</a>
+                        <a class="btn-secondary" href="https://github.com/Rahul-biswal/my-portfolio" target="_blank" rel="noopener noreferrer">[ VIEW CODE ↗ ]</a>
                     </div>
                 </div>
             </div>
@@ -1147,10 +739,10 @@
             <div class="socials-grid">
 
                 <!-- GitHub -->
-                <a class="social-card" href="https://github.com/Rahul-biswal" target="_blank" rel="noopener" data-reveal
+                <a class="social-card" href="https://github.com/Rahul-biswal" target="_blank" rel="noopener noreferrer" data-reveal
                     data-delay="100" aria-label="Rahul Kumar Biswal on GitHub">
                     <div class="social-card-top">
-                        <span class="social-icon">⌥</span>
+                        <span class="social-icon" aria-hidden="true">⌥</span>
                         <span class="social-badge">[ GITHUB ]</span>
                     </div>
                     <div class="social-handle">@Rahul-biswal</div>
@@ -1162,10 +754,10 @@
                 </a>
 
                 <!-- LinkedIn -->
-                <a class="social-card social-card--accent" href="https://www.linkedin.com/in/rahulkumarbiswal" target="_blank" rel="noopener"
+                <a class="social-card social-card--accent" href="https://www.linkedin.com/in/rahulkumarbiswal" target="_blank" rel="noopener noreferrer"
                     data-reveal data-delay="200" aria-label="Rahul Kumar Biswal on LinkedIn">
                     <div class="social-card-top">
-                        <span class="social-icon">⬡</span>
+                        <span class="social-icon" aria-hidden="true">⬡</span>
                         <span class="social-badge">[ LINKEDIN ]</span>
                     </div>
                     <div class="social-handle">in/rahulkumarbiswal</div>
@@ -1177,10 +769,10 @@
                 </a>
 
                 <!-- Twitter / X -->
-                <a class="social-card" href="https://x.com/Rahulku89844866" target="_blank" rel="noopener" data-reveal
+                <a class="social-card" href="https://x.com/Rahulku89844866" target="_blank" rel="noopener noreferrer" data-reveal
                     data-delay="300" aria-label="Rahul Kumar Biswal on X (Twitter)">
                     <div class="social-card-top">
-                        <span class="social-icon">✕</span>
+                        <span class="social-icon" aria-hidden="true">✕</span>
                         <span class="social-badge">[ X / TWITTER ]</span>
                     </div>
                     <div class="social-handle">@Rahulku89844866</div>
@@ -1195,7 +787,7 @@
                 <a class="social-card social-card--accent" href="mailto:rahulbiswal196@gmail.com" data-reveal data-delay="400"
                     aria-label="Send email to Rahul Kumar Biswal">
                     <div class="social-card-top">
-                        <span class="social-icon">@</span>
+                        <span class="social-icon" aria-hidden="true">@</span>
                         <span class="social-badge">[ EMAIL ]</span>
                     </div>
                     <div class="social-handle">rahulbiswal196@gmail.com</div>
@@ -1264,14 +856,13 @@
                                 placeholder="hiring@company.com" required>
                         </div>
                         <div class="form-group">
-                            <label for="cf-msg">03 // MESSAGE_PAYLOAD: <span style="color:var(--tertiary)">MAX: 2048
-                                    BYTES</span></label>
-                            <textarea id="cf-msg" name="message" class="form-input" rows="4" placeholder="Message..."
+                            <label for="cf-msg">03 // MESSAGE_PAYLOAD: <span id="cf-msg-count" class="cf-counter">0 / 2048</span></label>
+                            <textarea id="cf-msg" name="message" class="form-input" rows="4" maxlength="2048" placeholder="Message..."
                                 required></textarea>
                         </div>
                         <div style="display:flex;align-items:center;gap:var(--space-md);flex-wrap:wrap;">
                             <button class="btn-primary" id="cf-submit" type="submit">[ EXECUTE DISPATCH ↵ ]</button>
-                            <span id="cf-status" style="font-size:0.8rem;font-family:var(--font-body);"></span>
+                            <span id="cf-status" role="status" aria-live="polite" style="font-size:0.8rem;font-family:var(--font-body);"></span>
                         </div>
                     </form>
                 </div>
@@ -1295,25 +886,25 @@
                 <a href="https://drive.google.com/file/d/1n7d59a4CFpltR-WWjDoX4-RBCaL2yfVU/view?usp=sharing" target="_blank" rel="noopener noreferrer">RESUME ↗</a>
             </div>
             <div class="footer-right">
-                <span>© 2024 RAHUL KUMAR BISWAL</span>
+                <span>© <span id="footer-year">2026</span> RAHUL KUMAR BISWAL</span>
             </div>
         </div>
         <div class="footer-bar">BUILT WITH HTML · CSS · JAVASCRIPT · THREE.JS // NO FRAMEWORK OVERHEAD</div>
     </footer>
 
     <!-- Floating Return-to-Start Button with Live Scroll Progress -->
-    <button id="btn-back-to-top" class="floating-top-btn" aria-label="Return to starting section"
+    <button type="button" id="btn-back-to-top" class="floating-top-btn" aria-label="Return to starting section"
         title="Return to start">
-        <span class="floating-top-arrow">▲</span>
+        <span class="floating-top-arrow" aria-hidden="true">▲</span>
         <span class="floating-top-text">TOP</span>
         <span id="scroll-pct-badge" class="floating-top-pct">[ 0% ]</span>
     </button>
 
     <!-- CDN Dependencies -->
-    <script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script defer src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <!-- Portfolio JS -->
-    <script src="script.js"></script>
+    <script defer src="script.js"></script>
 </body>
 
 </html>

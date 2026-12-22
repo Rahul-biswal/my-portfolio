@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Rahul Kumar Biswal developer portfolio preview">
+  <defs>
+    <pattern id="grid3" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ccff00" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#141614"/>
+  <rect width="640" height="360" fill="url(#grid3)"/>
+
+  <!-- Mini Header -->
+  <rect x="24" y="22" width="592" height="36" fill="#0d0f0d" stroke="#ccff00" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="44" cy="40" r="5" fill="#ccff00"/>
+  <text x="58" y="45" font-family="monospace" font-size="12" font-weight="700" fill="#e8e8e4">[ RAHUL_DEV // V1.0 ]</text>
+  <text x="598" y="45" text-anchor="end" font-family="monospace" font-size="11" font-weight="700" fill="#ccff00">[01] [02] [03] [04] [05]</text>
+
+  <!-- Hero Split -->
+  <rect x="24" y="76" width="256" height="22" fill="#ccff00"/>
+  <text x="34" y="91" font-family="monospace" font-size="10" font-weight="700" fill="#0d0f0d">● OPEN TO WORK // NEW DELHI</text>
+
+  <text x="24" y="140" font-family="sans-serif" font-size="30" font-weight="800" fill="#e8e8e4" letter-spacing="-1">RAHUL</text>
+  <text x="24" y="172" font-family="sans-serif" font-size="30" font-weight="800" fill="#ccff00" letter-spacing="-1">K. BISWAL</text>
+  <text x="24" y="198" font-family="monospace" font-size="11" fill="#b4b8a0">HTML · CSS · JS · THREE.JS · EMAILJS</text>
+
+  <rect x="24" y="216" width="132" height="32" fill="#ccff00"/>
+  <text x="90" y="236" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#0d0f0d">VIEW WORK ↓</text>
+  <rect x="168" y="216" width="124" height="32" fill="#0d0f0d" stroke="#ccff00" stroke-width="1.5"/>
+  <text x="230" y="236" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#ccff00">CLI SHELL ↵</text>
+
+  <!-- Wireframe cube window -->
+  <rect x="352" y="78" width="264" height="174" fill="#0d0f0d" stroke="#ccff00" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="352" y="78" width="264" height="22" fill="#1f2510"/>
+  <text x="362" y="93" font-family="monospace" font-size="9" font-weight="700" fill="#ccff00">[ THREEJS.GL // LIVE ]</text>
+  <!-- Wireframe icosa-like polygon -->
+  <g stroke="#e8e8e4" stroke-opacity="0.75" fill="none" stroke-width="1.3" transform="translate(484, 174)">
+    <polygon points="0,-56 48,-24 40,38 -40,38 -48,-24"/>
+    <polygon points="0,-24 24,0 0,24 -24,0" fill="#ccff00" fill-opacity="0.88" stroke="#0d0f0d" stroke-width="1.5"/>
+    <line x1="0" y1="-56" x2="0" y2="-24"/>
+    <line x1="48" y1="-24" x2="24" y2="0"/>
+    <line x1="40" y1="38" x2="0" y2="24"/>
+    <line x1="-40" y1="38" x2="0" y2="24"/>
+    <line x1="-48" y1="-24" x2="-24" y2="0"/>
+  </g>
+  <ellipse cx="484" cy="174" rx="84" ry="24" fill="none" stroke="#ccff00" stroke-opacity="0.45" stroke-width="1.2" transform="rotate(-18 484 174)"/>
+
+  <!-- Mini CLI strip -->
+  <rect x="24" y="274" width="592" height="62" fill="#060806" stroke="#ccff00" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="40" y="297" font-family="monospace" font-size="11" fill="#ccff00">rahul@portfolio:~$ <tspan fill="#e8e8e4">sudo hire rahul</tspan></text>
+  <text x="40" y="319" font-family="monospace" font-size="11" fill="#a4b88a">[PERMISSION GRANTED] Open to Frontend Roles &amp; Internships.</text>
+</svg>

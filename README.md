@@ -32,14 +32,13 @@ A terminal-inspired personal portfolio with an interactive Three.js scene, a liv
 
 ```
 my-portfolio/
-├── index.html
-├── css/          # styles and design tokens
-├── js/           # scripts (Three.js scene, terminal, audio, form)
-├── assets/       # images and media
+├── index.html      # markup, SEO & Open Graph metadata
+├── styles.css      # design tokens, layout, dark mode, loader & animations
+├── script.js       # Three.js hero, terminal CLI, SFX & contact form
+├── og-image.png    # social share preview (1200×630)
+├── assets/         # local project preview graphics
 └── README.md
 ```
-
-> Adjust the folder names above to match your repo.
 
 ## 🚀 Getting Started
 
@@ -62,9 +61,9 @@ To make the contact form work in your own fork, create an [EmailJS](https://www.
 
 ## 📂 Featured Projects
 
-1. **Synapse-3D** — interactive 3D node graph built with React and Three.js, with physics simulation and live WebSocket state syncing
-2. **Nova UI Kit** — accessible, neobrutalist component library in vanilla CSS and JS (focus-trapped dialogs, accessible tabs, fluid `clamp()` typography)
-3. **This Portfolio** — the site you're looking at
+1. **[ProspectMiner AI](https://github.com/Rahul-biswal/ProspectMiner-AI)** ([Live Demo](https://prospect-miner-ai-ashy.vercel.app)) — full-stack prospecting workflow web app built with JavaScript, Tailwind CSS, Node.js/Express, and Python, deployed via Vercel, Render, and Docker
+2. **[OpsMind Assistant](https://github.com/Rahul-biswal/InfotactSolution-Group-05)** — policy RAG chatbot built with Next.js App Router, TypeScript, MongoDB Atlas Vector Search, and OpenAI (Infotact Solution internship project)
+3. **[This Portfolio](https://github.com/Rahul-biswal/my-portfolio)** — interactive Three.js, Web Audio, and live terminal CLI portfolio hosted on GitHub Pages
 
 ## 📬 Contact
 

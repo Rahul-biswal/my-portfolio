@@ -6,16 +6,30 @@
 /* ---- LOADER LOGIC ---- */
 (function () {
     var loader = document.getElementById('site-loader');
+    if (!loader) return;
+
+    var skipLoader =
+        document.documentElement.classList.contains('skip-loader') ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    if (skipLoader) {
+        loader.remove();
+        return;
+    }
+
     var bar = document.getElementById('loader-bar');
     var pct = document.getElementById('loader-pct');
     var typed = document.getElementById('loader-typed');
     var title = document.getElementById('loader-title');
     var clockEl = document.getElementById('loader-clock');
+    var skipBtn = document.getElementById('loader-skip');
     var logLines = document.querySelectorAll('#loader-log .log-line');
 
     var FULL_TEXT = 'RAHUL_DEV';
-    var DURATION = 3200;
+    var DURATION = 750;
     var start = performance.now();
+    var dismissed = false;
+    var timers = [];
 
     function tickClock() {
         var d = new Date();
@@ -27,46 +41,60 @@
     tickClock();
     var clockTimer = setInterval(tickClock, 1000);
 
+    function dismissLoader() {
+        if (dismissed) return;
+        dismissed = true;
+        clearInterval(clockTimer);
+        timers.forEach(clearTimeout);
+        try { sessionStorage.setItem('rahul-loader-seen', '1'); } catch (e) {}
+        loader.classList.add('loader-hidden');
+        setTimeout(function () {
+            if (loader.parentNode) loader.remove();
+        }, 400);
+    }
+
+    if (skipBtn) {
+        skipBtn.addEventListener('click', dismissLoader);
+    }
+
     var typeIdx = 0;
     var glitchChars = '!@#$%^&*<>?/\\|~';
     function randomGlitch() {
         return glitchChars[Math.floor(Math.random() * glitchChars.length)];
     }
     function typeNext() {
+        if (dismissed || !typed || !title) return;
         if (typeIdx < FULL_TEXT.length) {
-            var glitch = randomGlitch();
-            typed.textContent = FULL_TEXT.slice(0, typeIdx) + glitch;
+            typed.textContent = FULL_TEXT.slice(0, typeIdx) + randomGlitch();
             title.dataset.text = typed.textContent;
-            setTimeout(function () {
+            timers.push(setTimeout(function () {
+                if (dismissed) return;
                 typeIdx++;
                 typed.textContent = FULL_TEXT.slice(0, typeIdx);
                 title.dataset.text = typed.textContent;
-                setTimeout(typeNext, 80 + Math.random() * 60);
-            }, 40);
+                timers.push(setTimeout(typeNext, 40));
+            }, 25));
         }
     }
-    setTimeout(typeNext, 300);
+    timers.push(setTimeout(typeNext, 40));
 
     logLines.forEach(function (line) {
         var delay = parseInt(line.dataset.delay, 10) || 0;
-        setTimeout(function () { line.classList.add('visible'); }, delay);
+        timers.push(setTimeout(function () { line.classList.add('visible'); }, delay));
     });
 
     function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
     function animateBar(ts) {
+        if (dismissed) return;
         var elapsed = ts - start;
         var raw = Math.min(elapsed / DURATION, 1);
         var v = Math.round(easeOut(raw) * 100);
-        bar.style.width = v + '%';
-        pct.textContent = v + '%';
+        if (bar) bar.style.width = v + '%';
+        if (pct) pct.textContent = v + '%';
         if (raw < 1) {
             requestAnimationFrame(animateBar);
         } else {
-            setTimeout(function () {
-                loader.classList.add('loader-hidden');
-                clearInterval(clockTimer);
-                setTimeout(function () { loader.remove(); }, 700);
-            }, 400);
+            timers.push(setTimeout(dismissLoader, 150));
         }
     }
     requestAnimationFrame(animateBar);
@@ -75,7 +103,20 @@
 /* ---- THREE.JS HERO ---- */
 (function () {
     const container = document.getElementById('threejs-container');
-    if (!container || typeof THREE === 'undefined') return;
+    if (!container) return;
+
+    function showFallback() {
+        const msg = document.createElement('div');
+        msg.style.cssText = 'display:flex;align-items:center;justify-content:center;height:100%;padding:1rem;text-align:center;font-family:var(--font-body);font-size:0.78rem;color:var(--on-surface-variant);';
+        msg.textContent = '[ 3D PREVIEW UNAVAILABLE — WEBGL CONTEXT DISABLED ]';
+        container.textContent = '';
+        container.appendChild(msg);
+    }
+
+    if (typeof THREE === 'undefined') {
+        showFallback();
+        return;
+    }
 
     function getSize() {
         const rect = container.getBoundingClientRect();
@@ -90,10 +131,18 @@
     const camera = new THREE.PerspectiveCamera(50, initialSize.width / initialSize.height, 0.1, 1000);
     camera.position.set(0, 0, 4.5);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(initialSize.width, initialSize.height, false);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    container.appendChild(renderer.domElement);
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(initialSize.width, initialSize.height, false);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.appendChild(renderer.domElement);
+    } catch (err) {
+        showFallback();
+        return;
+    }
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
@@ -268,6 +317,7 @@
             coreMesh.geometry = currentPreset.createCore();
             shapeBtn.textContent = '[ GEOMETRY: ' + currentPreset.name + ' ]';
             pulseScale = 0.25;
+            if (prefersReducedMotion) renderer.render(scene, camera);
         });
     }
 
@@ -277,7 +327,9 @@
             isWireframe = !isWireframe;
             cageMat.wireframe = isWireframe;
             wireBtn.textContent = isWireframe ? '[ WIRE: ON ]' : '[ WIRE: OFF ]';
+            wireBtn.setAttribute('aria-pressed', String(isWireframe));
             pulseScale = 0.2;
+            if (prefersReducedMotion) renderer.render(scene, camera);
         });
     }
 
@@ -286,7 +338,9 @@
         speedBtn.addEventListener('click', function () {
             speedMultiplier = speedMultiplier === 1.0 ? 2.5 : 1.0;
             speedBtn.textContent = speedMultiplier === 1.0 ? '[ SPD: 1X ]' : '[ SPD: 2.5X ]';
+            speedBtn.setAttribute('aria-pressed', String(speedMultiplier > 1.0));
             pulseScale = 0.2;
+            if (prefersReducedMotion) renderer.render(scene, camera);
         });
     }
 
@@ -303,6 +357,7 @@
             shockwaveMat.color.setHex(p.hex);
             colorBtn.textContent = '[ COLOR: ' + p.label + ' ]';
             pulseScale = 0.3;
+            if (prefersReducedMotion) renderer.render(scene, camera);
         });
     }
 
@@ -345,10 +400,14 @@
     let lastTime = 0;
 
     function animate() {
+        if (prefersReducedMotion) {
+            renderer.render(scene, camera);
+            return;
+        }
         requestAnimationFrame(animate);
 
-        // Pause GPU pipeline when hero is off-screen
-        if (!isHeroVisible) return;
+        // Pause GPU pipeline when hero is off-screen or tab is hidden
+        if (!isHeroVisible || document.hidden) return;
 
         const totalElapsed = clock.getElapsedTime();
         const delta = Math.min(totalElapsed - lastTime, 0.1);
@@ -414,31 +473,33 @@
     const navLinks = document.getElementById('nav-links');
     if (!menuToggle || !navLinks) return;
 
+    function setMenuState(isOpen) {
+        navLinks.classList.toggle('nav-open', isOpen);
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        const icon = menuToggle.querySelector('.menu-icon');
+        if (!icon) return;
+        const full = icon.querySelector('.btn-text-full');
+        const short = icon.querySelector('.btn-text-short');
+        if (full) full.textContent = isOpen ? '[ CLOSE ✕ ]' : '[ MENU ☰ ]';
+        if (short) short.textContent = isOpen ? '✕' : '☰';
+    }
+
     menuToggle.addEventListener('click', function (e) {
         e.stopPropagation();
-        const isOpen = navLinks.classList.toggle('nav-open');
-        menuToggle.setAttribute('aria-expanded', isOpen);
-        const icon = menuToggle.querySelector('.menu-icon');
-        if (icon) icon.textContent = isOpen ? '[ CLOSE ✕ ]' : '[ MENU ☰ ]';
+        setMenuState(!navLinks.classList.contains('nav-open'));
     });
 
     document.addEventListener('click', function (e) {
         if (navLinks.classList.contains('nav-open') &&
             !navLinks.contains(e.target) &&
             !menuToggle.contains(e.target)) {
-            navLinks.classList.remove('nav-open');
-            menuToggle.setAttribute('aria-expanded', 'false');
-            const icon = menuToggle.querySelector('.menu-icon');
-            if (icon) icon.textContent = '[ MENU ☰ ]';
+            setMenuState(false);
         }
     });
 
     navLinks.querySelectorAll('a').forEach(function (link) {
         link.addEventListener('click', function () {
-            navLinks.classList.remove('nav-open');
-            menuToggle.setAttribute('aria-expanded', 'false');
-            const icon = menuToggle.querySelector('.menu-icon');
-            if (icon) icon.textContent = '[ MENU ☰ ]';
+            setMenuState(false);
         });
     });
 })();
@@ -554,6 +615,7 @@
         .map(function (id) { return document.getElementById(id); })
         .filter(Boolean);
 
+    var ticking = false;
     function updateSpy() {
         var scrollY = window.scrollY + 120;
         var current = '';
@@ -563,9 +625,17 @@
         spyLinks.forEach(function (a) {
             a.classList.toggle('active', a.getAttribute('data-section') === current);
         });
+        ticking = false;
     }
 
-    window.addEventListener('scroll', updateSpy, { passive: true });
+    function onScrollSpy() {
+        if (!ticking) {
+            window.requestAnimationFrame(updateSpy);
+            ticking = true;
+        }
+    }
+
+    window.addEventListener('scroll', onScrollSpy, { passive: true });
     updateSpy();
 })();
 
@@ -670,8 +740,9 @@
 (function () {
     var btn = document.getElementById('dark-mode-toggle');
     var root = document.documentElement;
-    var stored = localStorage.getItem('rahul-theme');
-    if (stored === 'dark') root.classList.add('dark-mode');
+    try {
+        if (localStorage.getItem('rahul-theme') === 'dark') root.classList.add('dark-mode');
+    } catch (e) {}
 
     function updateThemeUI() {
         if (!btn) return;
@@ -680,6 +751,7 @@
         var short = btn.querySelector('.btn-text-short');
         if (full) full.textContent = isDark ? '[ ☼ LIGHT ]' : '[ ◐ DARK ]';
         if (short) short.textContent = isDark ? '☼' : '◐';
+        btn.setAttribute('aria-pressed', String(isDark));
         btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
         if (window.updateThreeTheme) window.updateThreeTheme();
     }
@@ -688,7 +760,7 @@
     if (btn) {
         btn.addEventListener('click', function () {
             var isDark = root.classList.toggle('dark-mode');
-            localStorage.setItem('rahul-theme', isDark ? 'dark' : 'light');
+            try { localStorage.setItem('rahul-theme', isDark ? 'dark' : 'light'); } catch (e) {}
             updateThemeUI();
         });
     }
@@ -701,10 +773,45 @@
         emailjs.init({ publicKey: '5lO3lmt-LZbpuQD0b' });
     }
 
-    var form   = document.getElementById('contact-form');
-    var submit = document.getElementById('cf-submit');
-    var status = document.getElementById('cf-status');
+    var form     = document.getElementById('contact-form');
+    var submit   = document.getElementById('cf-submit');
+    var status   = document.getElementById('cf-status');
+    var msgField = document.getElementById('cf-msg');
+    var msgCount = document.getElementById('cf-msg-count');
     if (!form) return;
+
+    function updateCounter() {
+        if (!msgField || !msgCount) return;
+        var len = msgField.value.length;
+        msgCount.textContent = len + ' / 2048';
+        msgCount.classList.toggle('cf-counter--warn', len >= 1800);
+    }
+
+    if (msgField) {
+        msgField.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+
+    function buildMailtoUrl() {
+        var name  = document.getElementById('cf-name').value || '';
+        var email = document.getElementById('cf-email').value || '';
+        var msg   = msgField ? msgField.value : '';
+        return 'mailto:rahulbiswal196@gmail.com?subject=Portfolio%20Contact%20from%20' +
+            encodeURIComponent(name) +
+            '&body=' +
+            encodeURIComponent(msg + '\n\nReply to: ' + email);
+    }
+
+    function showMailtoFallback(prefixText) {
+        status.textContent = prefixText + ' ';
+        status.style.color = 'var(--secondary)';
+        var link = document.createElement('a');
+        link.href = buildMailtoUrl();
+        link.textContent = 'Open in email client ↗';
+        link.style.color = 'inherit';
+        link.style.textDecoration = 'underline';
+        status.appendChild(link);
+    }
 
     form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -715,15 +822,7 @@
         status.textContent = '';
 
         if (typeof emailjs === 'undefined') {
-            // Fallback: open mailto link
-            var name  = document.getElementById('cf-name').value;
-            var email = document.getElementById('cf-email').value;
-            var msg   = document.getElementById('cf-msg').value;
-            window.location.href =
-                'mailto:rahulbiswal196@gmail.com?subject=Portfolio%20Contact%20from%20' +
-                encodeURIComponent(name) +
-                '&body=' +
-                encodeURIComponent(msg + '\n\nReply to: ' + email);
+            window.location.href = buildMailtoUrl();
             status.textContent = '✓ MAILTO OPENED';
             status.style.color = 'var(--primary)';
             submit.disabled = false;
@@ -737,10 +836,10 @@
                 status.textContent = "✓ MESSAGE SENT — I'll reply within 24 hrs";
                 status.style.color = 'var(--primary)';
                 form.reset();
+                updateCounter();
             })
             .catch(function (err) {
-                status.textContent = '✗ SEND FAILED — try emailing directly';
-                status.style.color = 'var(--secondary)';
+                showMailtoFallback('✗ SEND FAILED —');
                 console.error('EmailJS error:', err);
             })
             .finally(function () {
@@ -750,11 +849,12 @@
     });
 })();
 
-/* ---- SYNTHESIZED MECHANICAL AUDIO (SFX) ---- */
+/* ---- SYNTHESIZED MECHANICAL AUDIO (SFX — OPT-IN) ---- */
 (function () {
     var sfxBtn = document.getElementById('sfx-toggle');
-    var savedSfx = localStorage.getItem('rahul-sfx');
-    var isSfxEnabled = savedSfx === null ? true : (savedSfx === 'true');
+    var savedSfx = null;
+    try { savedSfx = localStorage.getItem('rahul-sfx'); } catch (e) {}
+    var isSfxEnabled = savedSfx === 'true';
     var audioCtx = null;
 
     function initAudioContext() {
@@ -773,13 +873,11 @@
 
             var now = audioCtx.currentTime;
 
-            // Master volume gain - substantially boosted for clear, punchy audibility
             var masterGain = audioCtx.createGain();
-            masterGain.gain.setValueAtTime(0.42, now);
+            masterGain.gain.setValueAtTime(0.3, now);
             masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
             masterGain.connect(audioCtx.destination);
 
-            // 1. Resonant switch body tone (bottom-out thud)
             var osc = audioCtx.createOscillator();
             var oscGain = audioCtx.createGain();
             var baseFreq = type === 'keydown' ? (920 + Math.random() * 220) : (580 + Math.random() * 120);
@@ -793,7 +891,6 @@
             osc.start(now);
             osc.stop(now + 0.065);
 
-            // 2. High-frequency crisp tactile snap (switch actuation click)
             var snapOsc = audioCtx.createOscillator();
             var snapGain = audioCtx.createGain();
             snapOsc.type = 'sine';
@@ -812,6 +909,7 @@
         if (!sfxBtn) return;
         var full = sfxBtn.querySelector('.btn-text-full');
         var short = sfxBtn.querySelector('.btn-text-short');
+        sfxBtn.setAttribute('aria-pressed', String(isSfxEnabled));
         if (isSfxEnabled) {
             if (full) full.textContent = '[ 🔊 SFX: ON ]';
             if (short) short.textContent = '🔊';
@@ -831,13 +929,12 @@
         updateSfxButtonUI();
         sfxBtn.addEventListener('click', function () {
             isSfxEnabled = !isSfxEnabled;
-            localStorage.setItem('rahul-sfx', isSfxEnabled ? 'true' : 'false');
+            try { localStorage.setItem('rahul-sfx', isSfxEnabled ? 'true' : 'false'); } catch (e) {}
             updateSfxButtonUI();
             if (isSfxEnabled) playKeyClick('keydown');
         });
     }
 
-    // Play tactile sound on interactive button & link clicks
     document.addEventListener('click', function (e) {
         if (!isSfxEnabled) return;
         var target = e.target.closest('button, a, .card, .project-card, .social-card');
@@ -860,6 +957,19 @@
     var commandHistory = [];
     var historyIndex = -1;
 
+    function escapeHTML(str) {
+        return String(str).replace(/[&<>"']/g, function (ch) {
+            switch (ch) {
+                case '&': return '&amp;';
+                case '<': return '&lt;';
+                case '>': return '&gt;';
+                case '"': return '&quot;';
+                case "'": return '&#39;';
+                default: return ch;
+            }
+        });
+    }
+
     function appendRow(content, className) {
         var row = document.createElement('div');
         row.className = 'cli-row ' + (className || '');
@@ -871,14 +981,14 @@
     var commands = {
         help: function () {
             return '<div class="cli-output-line">AVAILABLE COMMANDS:\n' +
-                   '  • <strong>about</strong>      : Developer background & profile\n' +
-                   '  • <strong>education</strong>  : Academic history & qualifications\n' +
-                   '  • <strong>skills</strong>     : Technical competencies & stack\n' +
+                   '  • <strong>about</strong>      : Developer background &amp; profile\n' +
+                   '  • <strong>education</strong>  : Academic history &amp; qualifications\n' +
+                   '  • <strong>skills</strong>     : Technical competencies &amp; stack\n' +
                    '  • <strong>projects</strong>   : Selected portfolio projects\n' +
                    '  • <strong>resume</strong>     : Open/download resume (PDF)\n' +
                    '  • <strong>theme</strong>      : Toggle dark / light mode\n' +
                    '  • <strong>contact</strong>    : Scroll to direct message form\n' +
-                   '  • <strong>socials</strong>    : Online handles & profiles\n' +
+                   '  • <strong>socials</strong>    : Online handles &amp; profiles\n' +
                    '  • <strong>clear</strong>      : Clear console output\n' +
                    '  • <strong>sudo hire rahul</strong> : Clearance authorization check</div>';
         },
@@ -894,28 +1004,26 @@
                    '  • University : Indira Gandhi National Open University (IGNOU)\n' +
                    '  • Period     : 2017 — 2021\n' +
                    '  • Score      : 6.1 CGPA\n' +
-                   '  • Focus      : Software Engineering, DBMS, Data Structures & Web Development</div>';
+                   '  • Focus      : Software Engineering, DBMS, Data Structures &amp; Web Development</div>';
         },
         skills: function () {
             return '<div class="cli-output-line">CORE CAPABILITIES:\n' +
-                   '  [LANGUAGES]    JavaScript (ES6+), TypeScript, HTML5, CSS3/SCSS\n' +
-                   '  [FRAMEWORKS]   React, Next.js, Redux, Tailwind CSS\n' +
-                   '  [TOOLS]        Git, Vite, Webpack, Figma, Three.js\n' +
-                   '  [STANDARDS]    REST APIs, Responsive Design, WCAG 2.1 AA</div>';
+                   '  [WEB &amp; UI]     HTML5, Modern CSS3/SCSS, JavaScript (ES6+), Figma\n' +
+                   '  [FRAMEWORKS]   React 19, Next.js 15, TypeScript, Vite\n' +
+                   '  [CREATIVE 3D]  Three.js, WebGL, CSS Micro-Animations, GSAP\n' +
+                   '  [WORKFLOW]     Git/GitHub, REST APIs, Modern Build Tooling</div>';
         },
         projects: function () {
-            return '<div class="cli-output-line">SELECTED ARCHIVES:\n' +
-                   '  01. DevPortfolio   - Neo-brutalist interactive portfolio with Three.js\n' +
-                   '  02. TaskFlow Pro   - Agile Kanban application with React & DnD\n' +
-                   '  03. CodeSnippet Hub - Code vault with real-time syntax highlighting</div>';
+            return '<div class="cli-output-line">SELECTED ARCHIVES (03 FEATURED / 5+ TOTAL):\n' +
+                   '  01. ProspectMiner AI  - <a href="https://prospect-miner-ai-ashy.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#ccff00;">Live ↗</a> | <a href="https://github.com/Rahul-biswal/ProspectMiner-AI" target="_blank" rel="noopener noreferrer" style="color:#ccff00;">Repo ↗</a>\n' +
+                   '  02. OpsMind Assistant - <a href="https://github.com/Rahul-biswal/InfotactSolution-Group-05" target="_blank" rel="noopener noreferrer" style="color:#ccff00;">Next.js + RAG Repo ↗</a>\n' +
+                   '  03. This Portfolio    - <a href="https://github.com/Rahul-biswal/my-portfolio" target="_blank" rel="noopener noreferrer" style="color:#ccff00;">github.com/Rahul-biswal/my-portfolio ↗</a></div>';
         },
         resume: function () {
             var resumeLink = document.querySelector('.desktop-resume');
-            if (resumeLink) {
-                window.open(resumeLink.href, '_blank', 'noopener,noreferrer');
-                return '<div class="cli-success">✓ Launching resume document in new tab...</div>';
-            }
-            return '<div class="cli-output-line">Resume link: <a href="https://drive.google.com/file/d/1n7d59a4CFpltR-WWjDoX4-RBCaL2yfVU/view?usp=sharing" target="_blank" rel="noopener noreferrer" style="color:var(--primary-container);">[ RESUME.PDF ↗ ]</a></div>';
+            var href = resumeLink ? resumeLink.href : 'https://drive.google.com/file/d/1n7d59a4CFpltR-WWjDoX4-RBCaL2yfVU/view?usp=sharing';
+            window.open(href, '_blank', 'noopener,noreferrer');
+            return '<div class="cli-success">✓ Opening resume — if blocked, click: <a href="' + href + '" target="_blank" rel="noopener noreferrer" style="color:#ccff00;">[ RESUME.PDF ↗ ]</a></div>';
         },
         theme: function () {
             var themeBtn = document.getElementById('dark-mode-toggle');
@@ -933,10 +1041,10 @@
         },
         socials: function () {
             return '<div class="cli-output-line">CONNECT WITH RAHUL KUMAR BISWAL:\n' +
-                   '  • GitHub   : <a href="https://github.com/Rahul-biswal" target="_blank" rel="noopener" style="color:var(--primary-container);">github.com/Rahul-biswal</a>\n' +
-                   '  • LinkedIn : <a href="https://www.linkedin.com/in/rahulkumarbiswal" target="_blank" rel="noopener" style="color:var(--primary-container);">linkedin.com/in/rahulkumarbiswal</a>\n' +
-                   '  • X/Twitter: <a href="https://x.com/Rahulku89844866" target="_blank" rel="noopener" style="color:var(--primary-container);">@Rahulku89844866</a>\n' +
-                   '  • Email    : <a href="mailto:rahulbiswal196@gmail.com" style="color:var(--primary-container);">rahulbiswal196@gmail.com</a></div>';
+                   '  • GitHub   : <a href="https://github.com/Rahul-biswal" target="_blank" rel="noopener noreferrer" style="color:#ccff00;">github.com/Rahul-biswal</a>\n' +
+                   '  • LinkedIn : <a href="https://www.linkedin.com/in/rahulkumarbiswal" target="_blank" rel="noopener noreferrer" style="color:#ccff00;">linkedin.com/in/rahulkumarbiswal</a>\n' +
+                   '  • X/Twitter: <a href="https://x.com/Rahulku89844866" target="_blank" rel="noopener noreferrer" style="color:#ccff00;">@Rahulku89844866</a>\n' +
+                   '  • Email    : <a href="mailto:rahulbiswal196@gmail.com" style="color:#ccff00;">rahulbiswal196@gmail.com</a></div>';
         },
         clear: function () {
             cliOutput.innerHTML = '<div class="cli-row cli-welcome">// rahul_dev bash shell v2.4 initialized. System online.</div>' +
@@ -949,11 +1057,12 @@
         var cmd = rawCmd.trim().toLowerCase();
         if (!cmd) return;
 
-        appendRow('<span style="color:#ccff00;">rahul@portfolio:~$</span> ' + rawCmd, 'cli-input-echo');
+        var safeCmd = escapeHTML(rawCmd);
+        appendRow('<span style="color:#ccff00;">rahul@portfolio:~$</span> ' + safeCmd, 'cli-input-echo');
 
         if (cmd === 'sudo hire rahul' || cmd === 'hire rahul' || cmd === 'hire') {
             appendRow('<div class="cli-success">🎉 [PERMISSION GRANTED: S-TIER CANDIDATE APPROVED]\n' +
-                      'STATUS: Open to Frontend Roles & Internships.\n' +
+                      'STATUS: Open to Frontend Roles &amp; Internships.\n' +
                       'Let\'s build something exceptional together! Dispatching priority coordinates...</div>', 'cli-success');
             var contactForm = document.getElementById('contact-form');
             if (contactForm) {
@@ -968,7 +1077,7 @@
             var res = commands[cmd]();
             if (res) appendRow(res);
         } else {
-            appendRow('bash: ' + rawCmd + ': command not found. Type <span class="cli-cmd-highlight">\'help\'</span> for list of commands.', 'cli-error');
+            appendRow('bash: ' + safeCmd + ': command not found. Type <span class="cli-cmd-highlight">\'help\'</span> for list of commands.', 'cli-error');
         }
     }
 
@@ -1008,5 +1117,11 @@
             commands.clear();
         });
     }
+})();
+
+/* ---- DYNAMIC FOOTER YEAR ---- */
+(function () {
+    var yearEl = document.getElementById('footer-year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 })();
 

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="OpsMind Assistant policy RAG chatbot preview">
+  <defs>
+    <pattern id="om-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1a1c1a" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#f4f4f0"/>
+  <rect width="640" height="360" fill="url(#om-grid)"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="592" height="36" fill="#1a1c1a"/>
+  <text x="40" y="43" font-family="monospace" font-size="13" font-weight="700" fill="#ccff00">OPSMIND ASSISTANT // POLICY RAG</text>
+  <rect x="498" y="29" width="104" height="18" fill="#ccff00"/>
+  <text x="550" y="42" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#1a1c1a">NEXT.JS + TS</text>
+
+  <!-- Left panel: docs -->
+  <rect x="28" y="76" width="184" height="260" fill="#1a1c1a"/>
+  <rect x="24" y="72" width="184" height="260" fill="#ffffff" stroke="#1a1c1a" stroke-width="2.5"/>
+  <text x="38" y="96" font-family="monospace" font-size="11" font-weight="700" fill="#ac2e00">SOURCES (INDEXED)</text>
+
+  <rect x="38" y="110" width="156" height="38" fill="#ccff00" stroke="#1a1c1a" stroke-width="1.5"/>
+  <text x="48" y="127" font-family="monospace" font-size="10" font-weight="700" fill="#1a1c1a">EMPLOYEE_HANDBOOK</text>
+  <text x="48" y="140" font-family="monospace" font-size="9" fill="#1a1c1a">.PDF · EMBEDDED</text>
+
+  <rect x="38" y="158" width="156" height="38" fill="#f4f4f0" stroke="#1a1c1a" stroke-width="1.5"/>
+  <text x="48" y="175" font-family="monospace" font-size="10" font-weight="700" fill="#1a1c1a">IT_OPERATIONS.PDF</text>
+  <text x="48" y="188" font-family="monospace" font-size="9" fill="#444933">VECTOR INDEXED</text>
+
+  <rect x="38" y="206" width="156" height="38" fill="#f4f4f0" stroke="#1a1c1a" stroke-width="1.5"/>
+  <text x="48" y="223" font-family="monospace" font-size="10" font-weight="700" fill="#1a1c1a">POLICY_NOTES.DOCX</text>
+  <text x="48" y="236" font-family="monospace" font-size="9" fill="#444933">READY</text>
+
+  <rect x="38" y="274" width="156" height="42" fill="#1a1c1a"/>
+  <text x="116" y="292" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#ccff00">MONGODB ATLAS</text>
+  <text x="116" y="307" text-anchor="middle" font-family="monospace" font-size="9" fill="#e8e8e4">VECTOR SEARCH</text>
+
+  <!-- Right panel: chat -->
+  <rect x="228" y="76" width="392" height="260" fill="#1a1c1a"/>
+  <rect x="224" y="72" width="392" height="260" fill="#ffffff" stroke="#1a1c1a" stroke-width="2.5"/>
+  <rect x="224" y="72" width="392" height="28" fill="#e8e8e4" stroke="#1a1c1a" stroke-width="2"/>
+  <text x="238" y="90" font-family="monospace" font-size="10" font-weight="700" fill="#1a1c1a">STREAMING CHAT // GROUNDED IN SOURCES</text>
+
+  <!-- User bubble -->
+  <rect x="320" y="118" width="278" height="42" fill="#1a1c1a"/>
+  <text x="334" y="136" font-family="monospace" font-size="10" fill="#ccff00" font-weight="700">USER:</text>
+  <text x="334" y="151" font-family="monospace" font-size="10" fill="#e8e8e4">What is the remote work policy?</text>
+
+  <!-- Assistant bubble -->
+  <rect x="240" y="176" width="340" height="84" fill="#f4f4f0" stroke="#1a1c1a" stroke-width="2"/>
+  <text x="254" y="196" font-family="monospace" font-size="10" fill="#ac2e00" font-weight="700">OPSMIND (OPENAI RAG):</text>
+  <text x="254" y="214" font-family="monospace" font-size="10" fill="#1a1c1a">Retrieved matching chunks from</text>
+  <text x="254" y="229" font-family="monospace" font-size="10" fill="#1a1c1a">Employee Operations Handbook.</text>
+  <rect x="254" y="239" width="166" height="14" fill="#ccff00"/>
+  <text x="260" y="250" font-family="monospace" font-size="8.5" font-weight="700" fill="#1a1c1a">SOURCE: HANDBOOK.PDF</text>
+
+  <!-- Input bar -->
+  <rect x="240" y="278" width="278" height="36" fill="#ffffff" stroke="#1a1c1a" stroke-width="2"/>
+  <text x="254" y="300" font-family="monospace" font-size="10" fill="#444933">Ask policy docs...</text>
+  <rect x="526" y="278" width="72" height="36" fill="#ccff00" stroke="#1a1c1a" stroke-width="2"/>
+  <text x="562" y="300" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#1a1c1a">SEND</text>
+</svg>
