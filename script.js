@@ -563,7 +563,7 @@
 
         if (prefersReduced) {
             railFill.style.height = '0px';
-            square.style.transform = 'translate3d(0, ' + (firstY - square.offsetHeight / 2).toFixed(1) + 'px, 0) rotate(0deg)';
+            square.style.transform = 'translate3d(0, ' + (firstY - square.offsetHeight / 2).toFixed(1) + 'px, 0)';
             items.forEach(function (item, i) {
                 item.classList.toggle('dot-active', i === 0);
                 item.classList.remove('dot-passed');
@@ -580,10 +580,9 @@
 
         var trackerY = firstY + progress * railHeight;
         var squareTop = trackerY - (square.offsetHeight / 2);
-        var rotation = progress * 180;
 
         railFill.style.height = (progress * railHeight).toFixed(1) + 'px';
-        square.style.transform = 'translate3d(0, ' + squareTop.toFixed(1) + 'px, 0) rotate(' + rotation.toFixed(1) + 'deg)';
+        square.style.transform = 'translate3d(0, ' + squareTop.toFixed(1) + 'px, 0)';
 
         items.forEach(function (item, i) {
             var dotY = centers[i];

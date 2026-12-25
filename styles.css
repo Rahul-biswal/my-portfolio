@@ -2201,17 +2201,16 @@ html.dark-mode .social-card--accent {
 
 .timeline-scroll-square {
   position: absolute;
-  left: -2px;
+  left: 0;
   top: 0;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   background-color: var(--accent-lime);
   border: 2px solid var(--on-background);
-  box-shadow: 0 0 12px rgba(204, 255, 0, 0.9), 2px 2px 0px var(--on-background);
+  box-shadow: 0 0 10px rgba(204, 255, 0, 0.9);
   z-index: 3;
   pointer-events: none;
-  transform: translate3d(0, 0, 0) rotate(0deg);
-  transform-origin: center;
+  transform: translate3d(0, 0, 0);
   will-change: transform;
 }
 
