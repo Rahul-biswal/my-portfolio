@@ -525,21 +525,34 @@
     items.forEach(function (el) { io.observe(el); });
 })();
 
-/* ---- SKILL BAR ANIMATION (scroll-triggered) ---- */
+/* ---- BIDIRECTIONAL TIMELINE SQUARE ANIMATION ---- */
 (function () {
-    var bars = document.querySelectorAll('.skill-bar-fill');
-    if (!bars.length) return;
+    var items = document.querySelectorAll('.timeline .timeline-item');
+    if (!items.length) return;
+
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+        items.forEach(function (item) { item.classList.add('dot-active'); });
+        return;
+    }
 
     var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
             if (entry.isIntersecting) {
-                entry.target.classList.add('skill-bar-animated');
-                io.unobserve(entry.target);
+                // Force clean animation replay on every entry (scroll down or up)
+                entry.target.classList.remove('dot-active');
+                void entry.target.offsetWidth;
+                entry.target.classList.add('dot-active');
+            } else {
+                entry.target.classList.remove('dot-active');
             }
         });
-    }, { threshold: 0.3 });
+    }, {
+        threshold: 0.25,
+        rootMargin: '-12% 0px -12% 0px'
+    });
 
-    bars.forEach(function (b) { io.observe(b); });
+    items.forEach(function (item) { io.observe(item); });
 })();
 
 /* ---- STATS COUNTER ANIMATION (scroll-triggered) ---- */
@@ -1008,10 +1021,10 @@
         },
         skills: function () {
             return '<div class="cli-output-line">CORE CAPABILITIES:\n' +
-                   '  [WEB &amp; UI]     HTML5, Modern CSS3/SCSS, JavaScript (ES6+), Figma\n' +
+                   '  [WEB &amp; UI]     HTML5, Modern CSS3/SCSS, Tailwind CSS, JavaScript (ES6+), Figma\n' +
                    '  [FRAMEWORKS]   React 19, Next.js 15, TypeScript, Vite\n' +
-                   '  [CREATIVE 3D]  Three.js, WebGL, CSS Micro-Animations, GSAP\n' +
-                   '  [WORKFLOW]     Git/GitHub, REST APIs, Modern Build Tooling</div>';
+                   '  [CREATIVE 3D]  Three.js, WebGL, CSS Micro-Animations, Web Audio, GSAP\n' +
+                   '  [FULL-STACK]   Node.js/Express, Python, MongoDB Atlas, MySQL, Docker, Git/GitHub</div>';
         },
         projects: function () {
             return '<div class="cli-output-line">SELECTED ARCHIVES (03 FEATURED / 5+ TOTAL):\n' +
