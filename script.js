@@ -525,34 +525,86 @@
     items.forEach(function (el) { io.observe(el); });
 })();
 
-/* ---- BIDIRECTIONAL TIMELINE SQUARE ANIMATION ---- */
+/* ---- SCROLL-LINKED TIMELINE SQUARE TRACKER (BOTH DIRECTIONS) ---- */
 (function () {
-    var items = document.querySelectorAll('.timeline .timeline-item');
-    if (!items.length) return;
+    var wrap = document.getElementById('timeline-track-wrap');
+    var square = document.getElementById('timeline-scroll-square');
+    var railFill = document.getElementById('timeline-rail-fill');
+    var rail = wrap ? wrap.querySelector('.timeline-rail') : null;
+    var items = wrap ? Array.prototype.slice.call(wrap.querySelectorAll('.timeline-item')) : [];
+    if (!wrap || !square || !railFill || !rail || !items.length) return;
 
+    var dots = items.map(function (item) { return item.querySelector('.timeline-dot'); });
     var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !('IntersectionObserver' in window)) {
-        items.forEach(function (item) { item.classList.add('dot-active'); });
-        return;
+    var ticking = false;
+
+    function clamp(v, min, max) {
+        return Math.min(Math.max(v, min), max);
     }
 
-    var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-                // Force clean animation replay on every entry (scroll down or up)
-                entry.target.classList.remove('dot-active');
-                void entry.target.offsetWidth;
-                entry.target.classList.add('dot-active');
-            } else {
-                entry.target.classList.remove('dot-active');
-            }
-        });
-    }, {
-        threshold: 0.25,
-        rootMargin: '-12% 0px -12% 0px'
-    });
+    function updateTracker() {
+        ticking = false;
+        var firstDot = dots[0];
+        var lastDot = dots[dots.length - 1];
+        if (!firstDot || !lastDot) return;
 
-    items.forEach(function (item) { io.observe(item); });
+        // Use layout offsets (immune to parent reveal transforms)
+        var centers = items.map(function (item, i) {
+            var d = dots[i];
+            return item.offsetTop + d.offsetTop + (d.offsetHeight / 2);
+        });
+
+        var firstY = centers[0];
+        var lastY = centers[centers.length - 1];
+        var railHeight = Math.max(0, lastY - firstY);
+
+        rail.style.top = firstY + 'px';
+        rail.style.height = railHeight + 'px';
+
+        if (prefersReduced) {
+            railFill.style.height = '0px';
+            square.style.transform = 'translate3d(0, ' + (firstY - square.offsetHeight / 2).toFixed(1) + 'px, 0) rotate(0deg)';
+            items.forEach(function (item, i) {
+                item.classList.toggle('dot-active', i === 0);
+                item.classList.remove('dot-passed');
+            });
+            return;
+        }
+
+        // Convert first dot's Y to viewport space for smooth scroll coupling
+        var wrapRect = wrap.getBoundingClientRect();
+        var viewportAnchor = window.innerHeight * 0.55;
+        var progress = railHeight > 0
+            ? clamp((viewportAnchor - (wrapRect.top + firstY)) / railHeight, 0, 1)
+            : 0;
+
+        var trackerY = firstY + progress * railHeight;
+        var squareTop = trackerY - (square.offsetHeight / 2);
+        var rotation = progress * 180;
+
+        railFill.style.height = (progress * railHeight).toFixed(1) + 'px';
+        square.style.transform = 'translate3d(0, ' + squareTop.toFixed(1) + 'px, 0) rotate(' + rotation.toFixed(1) + 'deg)';
+
+        items.forEach(function (item, i) {
+            var dotY = centers[i];
+            var isNear = Math.abs(trackerY - dotY) <= 24;
+            var isPassed = trackerY > dotY + 24;
+            item.classList.toggle('dot-active', isNear);
+            item.classList.toggle('dot-passed', isPassed);
+        });
+    }
+
+    function requestUpdate() {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateTracker);
+        }
+    }
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate, { passive: true });
+    window.addEventListener('load', requestUpdate);
+    requestUpdate();
 })();
 
 /* ---- STATS COUNTER ANIMATION (scroll-triggered) ---- */
